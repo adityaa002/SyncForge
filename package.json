@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "typecheck:realtime": "npm --prefix realtime run typecheck",
     "realtime": "tsx realtime/server.ts"
   },
   "dependencies": {

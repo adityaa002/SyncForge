@@ -20,8 +20,8 @@ SyncForge is a real-time developer collaboration workspace. This repository cont
 
 ## 2. Configure Supabase
 1. Create a Supabase project.
-2. Open SQL Editor and run `supabase/migrations/0001_init.sql`.
-3. In Authentication settings, configure your site URL and redirect URLs (`http://localhost:3000/**` for local development and your production domain).
+2. Open SQL Editor and run all SQL migration files in order from `supabase/migrations/`. For an existing database, run only migrations you have not yet applied.
+3. In Supabase Authentication URL Configuration, set the Site URL to your production host and allow the local and production /auth/confirm callback URLs.
 4. The migration creates a private `workspace-files` bucket and RLS policies.
 5. Copy the project URL and publishable key from Project Settings → API. The service-role key is only needed by the separately hosted realtime server; keep it server-side and never use a `NEXT_PUBLIC_` prefix.
 
@@ -61,7 +61,7 @@ Set these environment variables in Vercel for Production and Preview deployments
 
 The realtime service is a persistent WebSocket server and must not be deployed as a Vercel Function. Configure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on its host only. Never expose the service-role key with a NEXT_PUBLIC_ prefix.
 
-In Supabase Authentication URL Configuration, set the Site URL to the production app URL and add that URL with /dashboard as an allowed redirect URL. Add your Vercel Preview URL pattern only if you want email confirmation links to return to preview deployments.
+In Supabase Authentication URL Configuration, set the Site URL to the production app URL and allow its /auth/confirm callback URL. Add a local URL and Vercel Preview pattern only if you use them.
 
 For local development, NEXT_PUBLIC_SUPABASE_ANON_KEY remains supported as a fallback for older Supabase projects.
 
@@ -81,16 +81,16 @@ The Next config enables standalone output for Docker builds and disables it auto
 ## Known implementation boundaries
 - Workspace editor currently starts with one collaborative text document (`main`); multi-file collaborative document switching is not complete.
 - The file explorer upload path stores binary objects and metadata, but download UI, resumable uploads and complete shared file listing are not complete.
-- Hocuspocus authenticates the user, checks owner/member access and workspace expiry, and persists the primary Yjs document as a debounced base64 snapshot in `workspace_documents`. Explicit viewer-vs-editor write enforcement still needs to be completed before production.
-- Hocuspocus document persistence is not yet configured. A durable Yjs persistence adapter/snapshot strategy is required before production so collaboration survives server restarts.
+- Hocuspocus authenticates the user, checks owner/member access and workspace expiry, and persists the primary Yjs document as a debounced base64 snapshot in `workspace_documents`. Realtime connections now mark viewers read-only; verify this with multi-session role tests before production.
+- Yjs state is stored as debounced base64 snapshots. Add restart/recovery tests and multi-instance coordination before scaling beyond one realtime process.
 - The compare view currently compares line positions, not a full LCS/Monaco Diff algorithm.
 - No production deployment has been performed from this repository.
 
 ## Security checklist before public launch
-- Enforce viewer vs editor role in the realtime server.
+- Test viewer read-only enforcement with multi-session role tests.
 - Add public link and invitation token flows with hashed tokens and revocation.
 - Add password-protected room verification and expiry enforcement.
-- Add persistent Yjs storage and backup/restore.
+- Add backup/restore and test snapshot recovery after realtime restarts.
 - Add signed download URL route and strict upload validation.
 - Add rate limiting, abuse controls, quotas and audit events.
 - Add Playwright multi-session concurrency tests and restore tests.

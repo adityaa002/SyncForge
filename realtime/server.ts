@@ -9,7 +9,7 @@ const supabase=createClient(url,key,{auth:{persistSession:false}});
 function workspaceIdFromName(documentName:string){const id=documentName.replace(/^workspace-/,"");if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error("Invalid workspace identifier");return id;}
 const server=Server.configure({
   port:Number(process.env.REALTIME_PORT||1234),
-  async onAuthenticate({token,documentName}){
+  async onAuthenticate({token,documentName,connection}){
     if(!token)throw new Error("Authentication required");
     const {data:{user},error}=await supabase.auth.getUser(token);
     if(error||!user)throw new Error("Invalid session");
@@ -23,6 +23,7 @@ const server=Server.configure({
       if(!member)throw new Error("Not a workspace member");
       role=member.role;
     }
+    connection.readOnly = role === "viewer";
     return {user:{id:user.id,email:user.email,role,workspaceId}};
   },
   async onLoadDocument({documentName,document}){
