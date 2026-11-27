@@ -1,0 +1,2 @@
+import {Code2} from "lucide-react";
+export function Brand({small=false}:{small?:boolean}){return <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-violet-500 shadow-glow"><Code2 size={23} strokeWidth={2.5}/></div><div className="leading-tight"><div className={`font-semibold tracking-tight ${small?"text-lg":"text-xl"}`}>sync<span className="text-violet-400">forge</span></div><div className="mt-1 text-[9px] font-semibold uppercase tracking-[.25em] text-zinc-500">A SHARNX PRODUCT</div></div></div>}
