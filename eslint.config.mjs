@@ -1,4 +1,13 @@
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals.js";
-import nextTs from "eslint-config-next/typescript.js";
-export default defineConfig([...nextVitals,...nextTs,globalIgnores([".next/**","node_modules/**","realtime/**"]) ]);
+import { FlatCompat } from "@eslint/eslintrc";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const compat = new FlatCompat({
+  baseDirectory: path.dirname(fileURLToPath(import.meta.url)),
+});
+
+export default defineConfig([
+  ...compat.extends("next/core-web-vitals"),
+  globalIgnores([".next/**", "node_modules/**", "realtime/**"]),
+]);
